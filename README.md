@@ -2,7 +2,7 @@
   <img src="https://raw.githubusercontent.com/qurrrrsebastian-prog/qurrrrsebastian-prog/main/assets/pt-wbs-logo.png" height="64" alt="PT WBS" />
 </p>
 
-<h1 align="center">Sistem Manajemen PT WBS</h1>
+<h1 align="center">PT WBS Management System</h1>
 
 <p align="center">
   <strong>Case study</strong> — an inventory &amp; finance ERP replacing paper-based operations<br />
@@ -66,7 +66,7 @@ CreateRecord::afterCreate()
         ▼
   PostingService::post($record)
         │
-        ├── stock movement  (kartu stok)
+        ├── stock movement  (stock card)
         ├── batch / lot     (expiry tracking)
         └── journal entry   (balanced, or throw)
 ```
@@ -144,7 +144,7 @@ Sales frequently include free goods. These reduce stock but must not increase th
 invoice total, and must not distort revenue. They are marked at the line level
 and excluded from monetary totals while still generating stock movements.
 
-### Terbilang
+### Amount in words (*terbilang*)
 
 Indonesian invoices are expected to spell the amount in words. Implemented as a
 pure function so it can be unit-tested against edge cases — the point where most
