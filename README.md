@@ -18,11 +18,11 @@
 
 > **Why this repository exists**
 >
-> The system itself is client-owned and lives in a private repository. This is a
+> The system itself is company-owned and lives in a private repository. This is a
 > write-up of the engineering decisions behind it — the reasoning, the trade-offs,
 > and the things I got wrong before getting them right.
 >
-> **No client data appears here**: no financial figures, customer names, tax IDs,
+> **No company data appears here**: no financial figures, customer names, tax IDs,
 > credentials, or production URLs.
 
 ---
