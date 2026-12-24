@@ -10,12 +10,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Laravel-12-FF2D20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel 12" />
-  <img src="https://img.shields.io/badge/Filament-4-FDAE4B?style=flat-square&logo=filament&logoColor=black" alt="Filament 4" />
-  <img src="https://img.shields.io/badge/PHP-8.2-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP 8.2" />
-  <img src="https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL" />
-  <img src="https://img.shields.io/badge/tests-139%20passing-16A34A?style=flat-square" alt="139 tests passing" />
-  <img src="https://img.shields.io/badge/status-in%20production-16A34A?style=flat-square" alt="In production" />
+  Laravel 12 · Filament 4 · PHP 8.2 · MySQL<br />
+  Live since July 2026, the company's main record since September · 860+ automated tests
 </p>
 
 ---
@@ -28,6 +24,26 @@
 >
 > **No client data appears here**: no financial figures, customer names, tax IDs,
 > credentials, or production URLs.
+
+---
+
+## My Role and How I Directed AI
+
+I worked with the directors and the sales, warehouse and finance staff to define
+what the system had to do. I set the business rules, decided the priorities,
+tested each role's workflow, and compared results with the company's own records.
+
+**Claude Code wrote most of the code.** Nearly every commit credits it as
+co-author. That is how one person could take an ERP from first version to daily
+use in weeks and keep improving it for months. What made it work:
+
+- **A shared rulebook.** Rules, decisions and known traps live in the repository, so every new AI session starts with the same context.
+- **A second opinion.** GPT and Codex have their own rules in the repository: read-only by default, with every change to money submitted as a proposal.
+- **Simulate, back up, then run.** Corrections to live data show their effect before anything is saved.
+- **A human decision.** AI proposes. I decide what goes live.
+
+The rulebook grew out of real mistakes. When something went wrong, the lesson
+became a permanent rule for every session after it.
 
 ---
 
@@ -50,14 +66,14 @@ automatically.
 
 ### Posting services, not model observers
 
-The first version used Eloquent observers to update stock and write journal
-entries when a record was saved. That broke down quickly:
+The usual shortcut is to let Eloquent observers update stock and write journal
+entries whenever a record is saved. This system avoids them:
 
-- Observers fire on every save, including seeding, imports, and test fixtures — producing phantom stock movements.
-- Ordering between observers is implicit, so a journal could be written before the stock movement it described.
-- Failures were hard to trace: a stack trace pointed at `save()`, not at the business action that caused it.
+- Observers fire on every save, including seeding, imports and test fixtures, which risks phantom stock movements.
+- An invoice header is saved before its line items, so an observer on the header would run too early.
+- Failures are hard to trace: the stack trace points at `save()`, not at the business action that caused it.
 
-Replaced with **explicit posting services** invoked from the point where the
+Instead, **explicit posting services** are invoked from the point where the
 business action actually happens:
 
 ```
@@ -97,7 +113,7 @@ Resolved by gating on the *operation* rather than the role alone: the field is
 writable during `create`, and invisible everywhere else — list views, detail
 views, and **CSV exports**.
 
-One subtlety that cost me a round of review: hiding a table column with a
+One subtlety found in review: hiding a table column with a
 `visible()` callback stops it from *rendering*, but the column definition —
 including its name and label — was still serialised into the page payload. Not a
 data leak, but a structure leak. Fixed by not constructing the column at all for
@@ -130,13 +146,12 @@ PPN                = DPP × 12%
 Both values are stored, not just the total, so input and output VAT ledgers can
 be produced directly.
 
-### Moving-average cost
+### Cost follows the lot that ships
 
-Cost of goods sold uses a moving average recalculated on each receipt, rather
-than FIFO. Chosen deliberately: the client's staff needed to be able to explain
-any number to an auditor without tracing individual layers of inventory. Moving
-average trades some precision for something more valuable here — an explanation
-that fits in one sentence.
+The first version used a moving average across all lots. When lots of the same
+product had very different purchase prices, the ledger and the warehouse value
+drifted apart. Since September 2026, cost of goods sold uses the cost of the lots
+that actually leave the warehouse, so both move by the same amount.
 
 ### Bonus and sample items
 
@@ -154,7 +169,8 @@ implementations fail is the "eleven" (*sebelas*) family and repeated zero groups
 
 ## Testing
 
-139 automated tests, in three layers:
+The suite started at 139 tests in July 2026 and had grown past 860 by December.
+The first three layers are still the core of it:
 
 | Layer | What it proves |
 |---|---|
@@ -181,7 +197,8 @@ payments module, a separation-of-duties violation.
 **A test rewrote a real user's password.** The suite ran against the development
 database, and a password-change test left the warehouse account with an unknown
 password. It looked like a login bug for a day. The lesson was not "be careful"
-but "tests must never share a database with anything a human logs into."
+but "tests must never touch a database people work in." The suite now runs on a
+local copy, never on production.
 
 **I introduced the truncation bug I was later asked to fix.** To stop long
 currency values from wrapping, I set `text-overflow: ellipsis` on dashboard
@@ -198,11 +215,28 @@ with a fluid font size that shrinks to fit, so the number stays whole.
 |---|---|
 | **Backend** | Laravel 12, PHP 8.2 |
 | **Admin UI** | Filament 4, Livewire |
-| **Database** | MySQL / MariaDB — 16 tables, 3 SQL views |
+| **Database** | MySQL / MariaDB — 60+ tables, plus SQL views for reporting |
 | **Access control** | Filament Shield (spatie/laravel-permission) + custom field-level rules |
 | **Documents** | dompdf — invoice, delivery note, receipt |
 | **Import** | maatwebsite/excel, for migrating years of spreadsheet history |
 | **Frontend** | PWA, responsive down to 375px for warehouse phones |
+
+---
+
+## What Changed After Launch
+
+Going live was the start of the real work. Between July and December 2026 the
+system grew from a stock-and-invoice tool to 34 modules and 49 report and tool
+pages. The main additions:
+
+- **Sales documents:** quotations that convert to invoices, product trials, and delivery notes handled separately from stock movements
+- **Warehouse:** goods receipts ahead of the supplier invoice, returns, stock counts, and tracing a single lot from purchase to sale
+- **Finance:** a central cash book, installment payments, bank reconciliation, and VAT reports
+- **Management:** an executive summary, target tracking, cash projection, and an analyst dashboard for board meetings
+
+The recurring lesson was that two reports showing the same figure must read it
+from the same place. Several bugs came from reports that each calculated a total
+their own way. They were moved onto one shared source, so they agree by design.
 
 ---
 
